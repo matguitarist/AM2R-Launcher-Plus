@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Rock buttes on the horizon of SR388: two mesas and a spire, filled to the bottom edge. -->
-  <path d="M0 760 L96 760 L128 640 L150 610 L262 610 L286 640 L318 760 L384 760 L396 700 L410 540 L436 520 L462 540 L476 700 L496 760
-           L600 760 L640 600 L668 570 L838 570 L866 600 L908 760 L1024 760 L1024 1024 L0 1024 Z" fill="#FFFFFF"/>
+  <!-- Morph Ball: upper and lower curved armor hemispheres with central core cutout. -->
+  <path fill="#FFFFFF" d="M 235.5 466 A 280 280 0 0 1 788.5 466 L 642.5 466 A 138 138 0 0 0 381.5 466 Z"/>
+  <path fill="#FFFFFF" d="M 788.5 558 A 280 280 0 0 1 235.5 558 L 381.5 558 A 138 138 0 0 0 642.5 558 Z"/>
 </svg>

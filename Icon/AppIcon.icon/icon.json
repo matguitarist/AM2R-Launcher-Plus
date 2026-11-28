@@ -1,12 +1,12 @@
 {
   "fill" : {
-    "automatic-gradient" : "srgb:0.10000,0.36000,0.20000,1.00000"
+    "automatic-gradient" : "srgb:0.06000,0.44000,0.34000,1.00000"
   },
   "groups" : [
     {
       "layers" : [
-        { "glass" : true, "image-name" : "front.svg", "name" : "buttes" },
-        { "glass" : true, "image-name" : "back.svg", "name" : "planet", "opacity" : 0.55 }
+        { "glass" : true, "image-name" : "front.svg", "name" : "shells" },
+        { "glass" : true, "image-name" : "back.svg", "name" : "core", "opacity" : 0.55 }
       ],
       "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
       "translucency" : { "enabled" : true, "value" : 0.5 }
