@@ -9,7 +9,7 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.1.1"),
         // Launcher updates (S-032). build.sh embeds Sparkle.framework in Contents/Frameworks.
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
-        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.1.0"),
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.2.0"),
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
         // Every command the launcher runs (the engine, codesign, osascript), shared by my Mac apps.
