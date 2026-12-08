@@ -20,14 +20,14 @@ private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .current
     let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: 3, hour: 14, minute: 5))!
-    let zip = try await SaveBackup.backup(saves: saves, into: backups, profileName: "CU 1.5.5", date: date)
+    let zip = try await SaveBackup(.am2r).backup(saves: saves, into: backups, profileName: "CU 1.5.5", date: date)
     #expect(zip.lastPathComponent == "CU 1.5.5 – 2026-11-03 14-05.zip")
-    let again = try await SaveBackup.backup(saves: saves, into: backups, profileName: "CU 1.5.5", label: "before restore", date: date)
+    let again = try await SaveBackup(.am2r).backup(saves: saves, into: backups, profileName: "CU 1.5.5", label: "before restore", date: date)
     #expect(again.lastPathComponent == "CU 1.5.5 – 2026-11-03 14-05 (before restore).zip")
-    let third = try await SaveBackup.backup(saves: saves, into: backups, profileName: "CU 1.5.5", date: date)
+    let third = try await SaveBackup(.am2r).backup(saves: saves, into: backups, profileName: "CU 1.5.5", date: date)
     #expect(third.lastPathComponent == "CU 1.5.5 – 2026-11-03 14-05 2.zip")
-    #expect(SaveBackup.list(in: backups).count == 3)
-    #expect(SaveBackup.list(in: backups).allSatisfy { $0.size > 0 })
+    #expect(SaveBackup(.am2r).list(in: backups).count == 3)
+    #expect(SaveBackup(.am2r).list(in: backups).allSatisfy { $0.size > 0 })
 }
 
 @Test func restoreReplacesTheSaves() async throws {
@@ -35,10 +35,10 @@ private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding
     try write("[Screen]\n", saves.appending(path: "config.ini"))
     try write("slot 1", saves.appending(path: "save1"))
     let backups = saves.deletingLastPathComponent().appending(path: "Backups", directoryHint: .isDirectory)
-    let zip = try await SaveBackup.backup(saves: saves, into: backups, profileName: "CU")
+    let zip = try await SaveBackup(.am2r).backup(saves: saves, into: backups, profileName: "CU")
     try write("slot 1 later", saves.appending(path: "save1"))
     try write("slot 2", saves.appending(path: "save2"))
-    try await SaveBackup.restore(zip, into: saves)
+    try await SaveBackup(.am2r).restore(zip, into: saves)
     #expect(read(saves.appending(path: "save1")) == "slot 1")
     #expect(read(saves.appending(path: "config.ini")) == "[Screen]\n")
     #expect(!FileManager.default.fileExists(atPath: saves.appending(path: "save2").path))
@@ -54,7 +54,7 @@ private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding
     let zip = dir.appending(path: "saves.zip")
     _ = try Shell.runSync("/usr/bin/ditto", ["-c", "-k", "--keepParent", original.path, zip.path])
     let saves = try folder("Saves/two")
-    try await SaveBackup.restore(zip, into: saves)
+    try await SaveBackup(.am2r).restore(zip, into: saves)
     #expect(read(saves.appending(path: "save1")) == "old mac save")
 }
 
@@ -65,8 +65,8 @@ private func read(_ url: URL) -> String? { try? String(contentsOf: url, encoding
     _ = try Shell.runSync("/usr/bin/ditto", ["-c", "-k", dir.path, zip.path])
     let saves = try folder("Saves/three")
     try write("keep", saves.appending(path: "save1"))
-    await #expect(throws: SaveBackup.Failure.notABackup) { try await SaveBackup.restore(zip, into: saves) }
+    await #expect(throws: SaveBackup.Failure.notABackup) { try await SaveBackup(.am2r).restore(zip, into: saves) }
     #expect(read(saves.appending(path: "save1")) == "keep")
     let empty = try folder("Saves/empty")
-    await #expect(throws: SaveBackup.Failure.noSaves) { try await SaveBackup.backup(saves: empty, into: dir, profileName: "x") }
+    await #expect(throws: SaveBackup.Failure.noSaves) { try await SaveBackup(.am2r).backup(saves: empty, into: dir, profileName: "x") }
 }

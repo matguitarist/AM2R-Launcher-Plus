@@ -99,7 +99,7 @@ struct BackupsSheet: View {
     }
 
     private func reload() {
-        backups = SaveBackup.list(in: DataFolder.backups(for: profile.uuid))
+        backups = SaveBackup(.am2r).list(in: DataFolder.backups(for: profile.uuid))
         if let selection, !backups.contains(where: { $0.url == selection }) { self.selection = nil }
     }
 }

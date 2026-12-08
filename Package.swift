@@ -5,6 +5,8 @@ let package = Package(
     name: "AM2RLauncherPlus",
     platforms: [.macOS(.v26)],
     dependencies: [
+        // Profile names and files, save backups, shared by my game launchers.
+        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.1.1"),
         // Launcher updates (S-032). build.sh embeds Sparkle.framework in Contents/Frameworks.
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
         .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.1.0"),
@@ -21,7 +23,7 @@ let package = Package(
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
-        .target(name: "AM2RLauncherPlusKit", dependencies: [.product(name: "LogKit", package: "LogKit"),
+        .target(name: "AM2RLauncherPlusKit", dependencies: [.product(name: "LauncherKit", package: "LauncherKit"), .product(name: "LogKit", package: "LogKit"),
                                                      .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit")]),
         .executableTarget(
             name: "AM2RLauncherPlus",

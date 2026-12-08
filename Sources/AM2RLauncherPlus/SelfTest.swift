@@ -164,7 +164,7 @@ extension SelfTest {
                     let restored = await model.restoreSaves(backed, from: zip)
                     check("Restore puts the backup back", restored && (try? String(contentsOf: saves.appending(path: "save1"), encoding: .utf8)) == "slot 1",
                           model.backupError ?? "")
-                    let list = SaveBackup.list(in: DataFolder.backups(for: backed.uuid))
+                    let list = SaveBackup(.am2r).list(in: DataFolder.backups(for: backed.uuid))
                     check("Restore backs up the current saves first", list.count == 2 && list.contains { $0.name.hasSuffix("(before restore)") })
                 }
                 let backups = DataFolder.backups(for: backed.uuid)
@@ -189,7 +189,7 @@ extension SelfTest {
                 check("Every Upgrade, Everything gives the slot the screw attack and ten energy tanks",
                       (try? result.get()) != nil && edited?.value(inventory: 10) == 1 && edited?.value(main: 4) == 10,
                       String(describing: result))
-                let list = SaveBackup.list(in: DataFolder.backups(for: upgraded.uuid))
+                let list = SaveBackup(.am2r).list(in: DataFolder.backups(for: upgraded.uuid))
                 check("Every Upgrade backs up the saves first", list.contains { $0.name.hasSuffix("(before upgrades)") })
                 try? Data("not a save".utf8).write(to: slot)
                 let refused = await model.giveUpgrades(.abilities, to: slot, profile: upgraded)
@@ -213,7 +213,7 @@ extension SelfTest {
                       (try? first.get()) != nil && GameUnlocks.isEverythingUnlocked(saves: saves, game: game), String(describing: first))
                 try? GameSave.sample(gameID: gameID).write(to: saves.appending(path: "save1"))
                 _ = await model.unlockEverything(profile: fresh)
-                let list = SaveBackup.list(in: DataFolder.backups(for: fresh.uuid))
+                let list = SaveBackup(.am2r).list(in: DataFolder.backups(for: fresh.uuid))
                 check("Unlock Everything backs up existing saves first", list.contains { $0.name.hasSuffix("(before unlocks)") })
                 model.delete(fresh, keepSaves: false)
                 model.backupMessage = nil
