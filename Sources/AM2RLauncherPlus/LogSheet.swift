@@ -1,5 +1,6 @@
 import AM2RLauncherPlusKit
 import AppKit
+import AppShellUpdates
 import LogKit
 import SwiftUI
 

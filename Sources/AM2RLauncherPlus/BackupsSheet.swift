@@ -1,5 +1,6 @@
 import AM2RLauncherPlusKit
 import AppKit
+import AppShellUpdates
 import SwiftUI
 
 /// The save backups of one profile (S-023): back up now, restore one (asks first), restore from a zip.

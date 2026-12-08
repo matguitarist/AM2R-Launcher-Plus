@@ -1,3 +1,4 @@
+import AppShellUpdates
 import SwiftUI
 
 /// Install progress (S-002 to S-004): download, patch, copy, with Cancel and Try Again.

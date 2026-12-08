@@ -6,7 +6,8 @@ let package = Package(
     platforms: [.macOS(.v26)],
     dependencies: [
         // Launcher updates (S-032). build.sh embeds Sparkle.framework in Contents/Frameworks.
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.7.0"),
+        // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.1.0"),
         // The Log page's viewer, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
         // Every command the launcher runs (the engine, codesign, osascript), shared by my Mac apps.
@@ -24,7 +25,7 @@ let package = Package(
                                                      .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit")]),
         .executableTarget(
             name: "AM2RLauncherPlus",
-            dependencies: ["AM2RLauncherPlusKit", .product(name: "Sparkle", package: "Sparkle"),
+            dependencies: ["AM2RLauncherPlusKit", .product(name: "AppShellUpdates", package: "AppShellKit"),
                            .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"),
                            .product(name: "AppTestKit", package: "AppTestKit")],
             // The Play page's header: an in-game screenshot of AM2R (README, Credits).
