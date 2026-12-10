@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v26)],
     dependencies: [
         // Profile names and files, save backups, shared by my game launchers.
-        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.5.1"),
         // Launcher updates (S-032). build.sh embeds Sparkle.framework in Contents/Frameworks.
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
         .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.3.0"),
