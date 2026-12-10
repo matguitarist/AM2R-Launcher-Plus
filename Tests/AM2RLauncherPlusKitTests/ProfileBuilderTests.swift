@@ -128,3 +128,32 @@ func updatingAProfileReplacesItsFilesAndKeepsTheSaves() async throws {
     #expect((try? String(contentsOf: saves.appending(path: "config.ini"), encoding: .utf8)) == config)
     #expect((try? String(contentsOf: saves.appending(path: "save1"), encoding: .utf8)) == "save")
 }
+
+/// Updating over a profile must never leave it half-deleted: either the new build is in place, or the old profile
+/// is whole. A folder that can't be deleted made removeItem stop halfway, after most of the profile had gone.
+@Test(.enabled(if: xdelta3 != nil))
+func anUpdateThatFailsKeepsTheOldProfile() async throws {
+    let setup = try Setup()
+    let fm = FileManager.default
+    let profile = setup.destination
+    let locked = profile.appending(path: "zz-locked", directoryHint: .isDirectory)
+    defer {
+        for path in [locked.path, profile.path + ".old/zz-locked"] {
+            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+        }
+        try? fm.removeItem(at: setup.dir)
+    }
+    try fm.createDirectory(at: locked, withIntermediateDirectories: true)
+    try Data("old".utf8).write(to: profile.appending(path: "game.ios"))
+    try Data("x".utf8).write(to: locked.appending(path: "file"))
+    for n in 0..<40 { try Data("\(n)".utf8).write(to: profile.appending(path: "music-\(n).ogg")) }
+    try fm.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
+
+    let built = try? await ProfileBuilder.build(source: setup.game, kind: .folder, root: "", patchData: setup.patch, destination: profile)
+    let isNew = (try? String(contentsOf: profile.appending(path: "game.ios"), encoding: .utf8))?.hasPrefix("PATCHED ") == true
+        && !fm.fileExists(atPath: profile.appending(path: "music-0.ogg").path)
+    let isOld = (try? String(contentsOf: profile.appending(path: "game.ios"), encoding: .utf8)) == "old"
+        && (0..<40).allSatisfy { fm.fileExists(atPath: profile.appending(path: "music-\($0).ogg").path) }
+    #expect(built == nil ? isOld : isNew, "half a profile: new \(isNew), old \(isOld)")
+    #expect(!fm.fileExists(atPath: profile.path + ".partial"))
+}

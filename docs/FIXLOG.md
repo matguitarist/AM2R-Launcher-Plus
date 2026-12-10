@@ -1,5 +1,12 @@
 # Fix log
 
+## 2026-12-10 An update that fails leaves half a profile
+
+Symptom: when updating a profile failed (a file in it that couldn't be deleted), the profile lost most of its files, its randomizer seed and Starting Paths included, and the update still reported "Unable to copy game files."
+Cause: `ProfileBuilder.build` removed the old profile and then moved the new build in; `removeItem` deletes what it can before it stops at the first file it can't, so the old profile was half gone before the move was even tried.
+Fix: the new build is swapped in with `FileManager.replaceItemAt`, keeping the old profile as "<name>.old" until the swap is done, then deleting it as far as it can. Checked in `ProfileBuilderTests.anUpdateThatFailsKeepsTheOldProfile`.
+Rule: replace a folder that holds people's data by swapping it in one step (`replaceItemAt`), never by removing it first; and when you pass a backup name, the URL `replaceItemAt` returns is the new item, not the backup.
+
 ## 2026-11-19 Moving the data folder took the database with it
 
 Symptom: after Settings › General › Move… from the default location, the next launch showed no profiles: the database had moved to the new folder with the data, and the app opened a new, empty one in Application Support.

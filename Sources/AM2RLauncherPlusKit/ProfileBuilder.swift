@@ -110,9 +110,19 @@ public enum ProfileBuilder {
         // An update keeps the player's randomizer seed and Starting Paths (S-040).
         if fm.fileExists(atPath: destination.path) { try? RandomizerOptions.carryOver(from: destination, to: staging) }
         do {
-            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-            try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try fm.moveItem(at: staging, to: destination)
+            // Swapped in one step, so a failure keeps the old profile whole; never remove it first (removeItem
+            // stops halfway at a file it can't delete, after most of the profile has gone).
+            if fm.fileExists(atPath: destination.path) {
+                // The old profile is kept aside until the swap is done, then deleted as far as it can be:
+                // a file that can't go stays in "<name>.old", never in the new profile.
+                let old = destination.deletingLastPathComponent().appending(path: destination.lastPathComponent + ".old", directoryHint: .isDirectory)
+                try? fm.removeItem(at: old)
+                _ = try fm.replaceItemAt(destination, withItemAt: staging, backupItemName: old.lastPathComponent, options: .withoutDeletingBackupItem)
+                try? fm.removeItem(at: old)
+            } else {
+                try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try fm.moveItem(at: staging, to: destination)
+            }
         } catch {
             try? fm.removeItem(at: staging)
             throw Failure.copyFailed("\(error)")
