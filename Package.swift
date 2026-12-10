@@ -6,20 +6,20 @@ let package = Package(
     platforms: [.macOS(.v26)],
     dependencies: [
         // Profile names and files, save backups, shared by my game launchers.
-        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.1.1"),
+        .package(url: "https://github.com/matguitarist/LauncherKit", from: "0.4.0"),
         // Launcher updates (S-032). build.sh embeds Sparkle.framework in Contents/Frameworks.
         // Sparkle updates, the language picker and window behavior, shared by my Mac apps. Brings Sparkle.
-        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.3.0"),
         // The Log page's viewer, shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.7.0"),
         // Every command the launcher runs (the engine, codesign, osascript), shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.2.1"),
+        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.3.0"),
         // Zips and .7z in, save backups out, with Zip Slip checks; shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Moving the data folder to another disk without losing a file; shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
         // The self-test's lines and the snapshots' captures, shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
@@ -27,7 +27,7 @@ let package = Package(
                                                      .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit")]),
         .executableTarget(
             name: "AM2RLauncherPlus",
-            dependencies: ["AM2RLauncherPlusKit", .product(name: "AppShellUpdates", package: "AppShellKit"),
+            dependencies: ["AM2RLauncherPlusKit", .product(name: "AppShellUpdates", package: "AppShellKit"), .product(name: "ArchiveKit", package: "ArchiveKit"),
                            .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"),
                            .product(name: "AppTestKit", package: "AppTestKit")],
             // The Play page's header: an in-game screenshot of AM2R (README, Credits).
