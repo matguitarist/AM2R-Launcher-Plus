@@ -1,5 +1,6 @@
 import AppKit
 import AppTestKit
+import ArchiveKit
 import Foundation
 import GameController
 import SwiftData
@@ -905,10 +906,10 @@ final class AppModel {
         profileActionError = nil
         let saves = GameRunner.saveFolder(for: profile)
         if keepSaves, fm.fileExists(atPath: saves.path) {
-            let kept = DataFolder.keptSaves.appending(path: ProfileName.keptSavesFolder(for: profile.name, date: .now), directoryHint: .isDirectory)
             do {
                 try fm.createDirectory(at: DataFolder.keptSaves, withIntermediateDirectories: true)
-                if fm.fileExists(atPath: kept.path) { try fm.removeItem(at: kept) }
+                // Saves kept the same minute are never replaced: these go into "<name> 2", "<name> 3".
+                let kept = UniqueName.url(for: ProfileName.keptSavesFolder(for: profile.name, date: .now), in: DataFolder.keptSaves, isFolder: true)
                 try fm.moveItem(at: saves, to: kept)
                 // Backups go with the kept saves.
                 let backups = DataFolder.backups(for: profile.uuid)

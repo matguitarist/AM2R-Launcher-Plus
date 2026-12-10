@@ -146,6 +146,18 @@ extension SelfTest {
                       kept.map { fm.fileExists(atPath: $0.appending(path: "save1").path) && fm.fileExists(atPath: $0.appending(path: "config.ini").path) } == true
                       && kept?.deletingLastPathComponent().lastPathComponent == "Kept Saves", kept?.path ?? "none")
                 check("the deleted profile and its files are gone", !fm.fileExists(atPath: folder.path) && !profiles().contains { $0.uuid == id })
+                // Saves kept twice the same minute: the second time goes beside the first, never over it.
+                let again = model.addProfile(name: "My Run", version: "1.5.5")
+                let againSaves = GameRunner.saveFolder(for: again)
+                try? fm.createDirectory(at: againSaves, withIntermediateDirectories: true)
+                try? Data("again".utf8).write(to: againSaves.appending(path: "save1"))
+                model.delete(again, keepSaves: true)
+                let keptAgain = model.keptSaves?.folder
+                check("keeping saves again the same minute keeps both",
+                      keptAgain != nil && keptAgain != kept
+                      && kept.map { fm.fileExists(atPath: $0.appending(path: "save1").path) } == true
+                      && keptAgain.map { fm.fileExists(atPath: $0.appending(path: "save1").path) } == true, keptAgain?.path ?? "none")
+                if let keptAgain { try? fm.removeItem(at: keptAgain) }
                 if let kept { try? fm.removeItem(at: kept) }
                 model.keptSaves = nil
             }
