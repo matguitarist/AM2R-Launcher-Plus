@@ -1,5 +1,5 @@
 {
-  "originHash" : "c4c2721ec1738f6dcf3f93f38a32507299d977285ce784d59d7b2cbbd62ed427",
+  "originHash" : "e1c30e15721f7f3720d06338529986ea9bab1d7108aa9dfe635e9c41fb57900d",
   "pins" : [
     {
       "identity" : "appshellkit",
@@ -29,6 +29,15 @@
       }
     },
     {
+      "identity" : "downloadkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/matguitarist/DownloadKit",
+      "state" : {
+        "revision" : "6252c3a027de01eb07a0c13888a45eb05809159e",
+        "version" : "0.3.0"
+      }
+    },
+    {
       "identity" : "filekit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/FileKit",
@@ -42,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/LauncherKit",
       "state" : {
-        "revision" : "41c45160f307c549850e3363f7c11ed2fe0919c2",
-        "version" : "0.5.1"
+        "revision" : "de5f085e80c457bc013d8cbd65c5683293900287",
+        "version" : "0.6.0"
       }
     },
     {

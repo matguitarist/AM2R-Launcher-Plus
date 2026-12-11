@@ -1,6 +1,7 @@
 import AM2RLauncherPlusKit
 import AppShellUpdates
 import AppTestKit
+import LauncherKitUI
 import SwiftData
 import SwiftUI
 
@@ -129,11 +130,16 @@ struct UpdateBanner: View {
     let profile: Profile
 
     var body: some View {
+        @Bindable var model = model
         HStack(spacing: Space.lg) {
             Label(title, systemImage: "arrow.down.circle.fill")
                 .foregroundStyle(Palette.accentText)
                 .gridProbe("update-message", area: "update-banner")
             Spacer(minLength: Space.lg)
+            Button("What's New") {
+                model.showWhatsNew = true
+                Task { await model.loadUpdateChanges(for: profile) }
+            }
             Button("Update") { model.startInstall(updating: profile.uuid) }
                 .disabled(model.isPlaying || model.source == nil)
                 .help(model.source == nil
@@ -142,10 +148,21 @@ struct UpdateBanner: View {
         }
         .padding(.horizontal, Space.lg)
         .padding(.vertical, Space.md)
-        .frame(width: 480)
+        .frame(minWidth: 480)
+        .fixedSize()
         .cardBackground(Radius.banner)
         .gridArea("update-banner", inset: Space.md)
         .accessibilityElement(children: .contain)
+        .sheet(isPresented: $model.showWhatsNew) {
+            WhatsNewSheet(
+                title: String(localized: "What's New in Community Updates \(model.latestUpdate?.version ?? "")"),
+                installedVersion: profile.version,
+                versions: model.updateChanges.map { [$0] } ?? [],
+                repo: UpdateCheck.upstream,
+                accentText: Palette.accentText,
+                onUpdate: (model.isPlaying || model.source == nil) ? nil : { model.startInstall(updating: profile.uuid) }
+            )
+        }
     }
 }
 

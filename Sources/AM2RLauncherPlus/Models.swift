@@ -178,6 +178,7 @@ nonisolated enum DataFolder {
     static var keptSaves: URL { url.appending(path: "Kept Saves", directoryHint: .isDirectory) }
     /// The last update check (S-020).
     static var latestUpdate: URL { url.appending(path: "Caches/latest-update.json") }
+    static var changelogCache: URL { url.appending(path: "Caches/changelog-cache.json") }
     static var patchData: URL { url.appending(path: "PatchData", directoryHint: .isDirectory) }
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
     /// Mod zips are unpacked here while they install, then removed (S-033).
@@ -329,6 +330,8 @@ final class AppModel {
     var rosettaInstallError: String?
     /// The newest patch data on GitHub at the last check (S-020).
     var latestUpdate: UpdateCheck.Latest? = UpdateCheck.read(from: DataFolder.latestUpdate)
+    var updateChanges: VersionChanges?
+    var showWhatsNew = false
     var checkingForUpdates = false
     /// Only a check the player asked for reports a failure or "up to date".
     var updateCheckMessage: String?
@@ -773,6 +776,18 @@ final class AppModel {
         let installed = PatchData.installedManifest(in: DataFolder.patchData.appending(path: profile.patchCommit, directoryHint: .isDirectory))
         guard UpdateCheck.isNewer(latestUpdate.manifest, than: installed, installedCommit: profile.patchCommit) else { return nil }
         return UpdateCheck.title(latestVersion: latestUpdate.version, installedVersion: profile.version)
+    }
+
+    func loadUpdateChanges(for profile: Profile) async {
+        guard !TestRun.isTestRun(), let latestUpdate else { return }
+        var cache = UpdateSchedule.readCache([String: [ChangeEntry]].self, from: DataFolder.changelogCache) ?? [:]
+        updateChanges = await UpdateCheck.fetchChanges(
+            from: profile.patchCommit,
+            to: latestUpdate.commit,
+            version: latestUpdate.version,
+            cache: &cache
+        )
+        try? UpdateSchedule.writeCache(cache, to: DataFolder.changelogCache)
     }
 
     // MARK: Manage profiles (S-022)

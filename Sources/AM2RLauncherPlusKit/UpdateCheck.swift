@@ -1,9 +1,11 @@
 import Foundation
+@_exported import LauncherKit
 
 /// Whether a newer Community Updates release exists (S-020). Checked at most once a day; the answer is
 /// kept in a small file so every profile can be compared offline until the next check.
 public enum UpdateCheck {
-    public static let interval: TimeInterval = 24 * 3600
+    public static let interval: TimeInterval = UpdateSchedule.defaultInterval
+    public static let upstream = UpstreamRepo(owner: PatchData.owner, repo: PatchData.repo, branch: PatchData.branch)
 
     /// The newest patch data on GitHub when it was last checked.
     public struct Latest: Equatable, Sendable, Codable {
@@ -20,11 +22,8 @@ public enum UpdateCheck {
         public var commit: String { manifest.commit }
     }
 
-    /// True when there was no check yet, or the last one is a day old (or in the future: the clock moved).
     public static func isDue(lastCheck: Date?, now: Date = .now) -> Bool {
-        guard let lastCheck else { return true }
-        let age = now.timeIntervalSince(lastCheck)
-        return age >= interval || age < 0
+        UpdateSchedule.isDue(lastCheck: lastCheck, interval: interval, now: now)
     }
 
     /// True when the latest patch data changes what a profile is built from. A commit that only touches
@@ -57,17 +56,29 @@ public enum UpdateCheck {
         return Latest(manifest: manifest, version: info.version, checkedAt: now)
     }
 
+    /// Fetches the commit changelog between `installedCommit` and `latestCommit`, cached on disk.
+    public static func fetchChanges(
+        from installedCommit: String,
+        to latestCommit: String,
+        version: String,
+        cache: inout [String: [ChangeEntry]]
+    ) async -> VersionChanges? {
+        guard var changes = await UpstreamChangelog.commitChanges(
+            repo: upstream,
+            installedCommit: installedCommit,
+            latestCommit: latestCommit,
+            isPrerelease: false,
+            cache: &cache
+        ) else { return nil }
+        changes.tag = version
+        return changes
+    }
+
     public static func read(from file: URL) -> Latest? {
-        guard let data = try? Data(contentsOf: file) else { return nil }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(Latest.self, from: data)
+        UpdateSchedule.readCache(Latest.self, from: file)
     }
 
     public static func write(_ latest: Latest, to file: URL) throws {
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try encoder.encode(latest).write(to: file, options: .atomic)
+        try UpdateSchedule.writeCache(latest, to: file)
     }
 }
