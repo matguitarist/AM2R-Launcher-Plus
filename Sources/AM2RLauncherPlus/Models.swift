@@ -1,8 +1,8 @@
 import AppKit
 import AppTestKit
 import ArchiveKit
+import ControllerKit
 import Foundation
-import GameController
 import SwiftData
 import AM2RLauncherPlusKit
 import FileKit
@@ -287,6 +287,8 @@ final class AppModel {
     var sidebar: SidebarItem? = .play
     var selection: PersistentIdentifier?
     /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
+    /// The connected controllers, for the Play page and for the prompts a game starts with.
+    let controllers = ControllerMonitor.forApp(defaults: nil)
     var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
         didSet { if !TestRun.isTestRun() { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
     }
@@ -661,9 +663,9 @@ final class AppModel {
         try? container.mainContext.save()
     }
 
-    /// The prompt set for the first connected controller, or nil with none connected.
-    static var connectedPrompts: ButtonPrompts? {
-        GCController.controllers().first.map { ButtonPrompts.matching(productCategory: $0.productCategory) }
+    /// The prompt set for the controller used last, or nil with none connected.
+    var connectedPrompts: ButtonPrompts? {
+        controllers.current.map { ButtonPrompts.matching($0.family) }
     }
 
     /// With Automatic prompts, writes the connected controller's set (S-034).
@@ -689,7 +691,7 @@ final class AppModel {
         }
         let canWrite = canWriteSettings(for: profile)
         applyFirstSettings(to: profile)
-        if canWrite { applyAutomaticPrompts(to: profile, connected: Self.connectedPrompts) }
+        if canWrite { applyAutomaticPrompts(to: profile, connected: connectedPrompts) }
         let settings = GameSettings.read(from: saves)
         // Keeps the layout's keys current, e.g. a profile set up by an earlier build of the Mac layout.
         if canWrite, settings.controller == .mac { try? settings.write(to: saves) }

@@ -1,5 +1,6 @@
 import AM2RLauncherPlusKit
-import GameController
+import ControllerKit
+import ControllerKitUI
 import SwiftUI
 
 /// One profile's settings, written to its config.ini (S-010 to S-012, S-035, S-038): they belong to
@@ -21,7 +22,6 @@ struct GameSettingsView<Header: View>: View {
     @State private var saveError: String?
     /// False for a mod that hasn't written its config.ini yet.
     @State private var canWrite = true
-    @State private var controllers = ControllerMonitor()
 
     var body: some View {
         Form {
@@ -59,7 +59,7 @@ struct GameSettingsView<Header: View>: View {
                     }
                     .disabled(!canWrite)
                     Picker("Button Prompts", selection: promptChoice) {
-                        Text("Automatic (\((AppModel.connectedPrompts ?? settings.buttonPrompts).title))").tag(PromptChoice.automatic)
+                        Text("Automatic (\((model.connectedPrompts ?? settings.buttonPrompts).title))").tag(PromptChoice.automatic)
                         Divider()
                         ForEach([ButtonPrompts.xbox, .playStation, .nintendo, .coloredSNES], id: \.self) { set in
                             Text(set.title).tag(PromptChoice.fixed(set))
@@ -67,7 +67,7 @@ struct GameSettingsView<Header: View>: View {
                     }
                     .disabled(!canWrite)
                     .help("The buttons shown in the game's hints")
-                    LabeledContent("Connected", value: controllers.names.isEmpty ? "No controller" : controllers.names.formatted(.list(type: .and)))
+                    ConnectedControllersList(model.controllers, accent: Palette.accent)
                 }
                 Section("Sound") {
                     volume("Sound Effects", value: $settings.soundVolume)
@@ -135,6 +135,8 @@ struct GameSettingsView<Header: View>: View {
             }
         }
         .formStyle(.grouped)
+        .onAppear { if part == .play { model.controllers.startWatchingPresses() } }
+        .onDisappear { if part == .play { model.controllers.stopWatchingPresses() } }
         .disabled(model.isPlaying)
         // Reloads after a game ends: a mod's first run writes its config.ini.
         .task(id: LoadKey(profile: profile.uuid, playing: model.isPlaying)) { load(profile) }
@@ -156,7 +158,7 @@ struct GameSettingsView<Header: View>: View {
             switch choice {
             case .automatic:
                 profile.automaticPrompts = true
-                if let prompts = AppModel.connectedPrompts { settings.buttonPrompts = prompts }
+                if let prompts = model.connectedPrompts { settings.buttonPrompts = prompts }
             case .fixed(let set):
                 profile.automaticPrompts = false
                 settings.buttonPrompts = set
@@ -233,26 +235,6 @@ private enum PromptChoice: Hashable {
 struct LoadKey: Equatable {
     var profile: UUID
     var playing: Bool
-}
-
-/// Names of the connected game controllers, kept current as they connect and disconnect.
-@Observable
-final class ControllerMonitor {
-    private(set) var names: [String] = []
-    @ObservationIgnored private var observers: [NSObjectProtocol] = []
-
-    init() {
-        refresh()
-        for name in [Notification.Name.GCControllerDidConnect, .GCControllerDidDisconnect] {
-            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.refresh() }
-            })
-        }
-    }
-
-    private func refresh() {
-        names = GCController.controllers().map { $0.vendorName ?? "Controller" }
-    }
 }
 
 /// Native or Rosetta for one profile (S-014). Says when Rosetta isn't installed and offers to install it.

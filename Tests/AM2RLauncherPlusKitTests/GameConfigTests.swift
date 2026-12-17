@@ -1,3 +1,4 @@
+import ControllerKit
 import Foundation
 import Testing
 @testable import AM2RLauncherPlusKit
@@ -184,12 +185,12 @@ struct GameSettingsTests {
     }
 
     @Test func promptsMatchTheController() {
-        #expect(ButtonPrompts.matching(productCategory: "DualSense") == .playStation)
-        #expect(ButtonPrompts.matching(productCategory: "DualShock 4") == .playStation)
-        #expect(ButtonPrompts.matching(productCategory: "Switch Pro Controller") == .nintendo)
-        #expect(ButtonPrompts.matching(productCategory: "Nintendo Switch Joy-Con (L/R)") == .nintendo)
-        #expect(ButtonPrompts.matching(productCategory: "Xbox One") == .xbox)
-        #expect(ButtonPrompts.matching(productCategory: "Luna") == .xbox)
+        #expect(ButtonPrompts.matching(.detect(name: nil, category: "DualSense")) == .playStation)
+        #expect(ButtonPrompts.matching(.detect(name: nil, category: "DualShock 4")) == .playStation)
+        #expect(ButtonPrompts.matching(.detect(name: nil, category: "Switch Pro Controller")) == .nintendo)
+        #expect(ButtonPrompts.matching(.detect(name: nil, category: "Nintendo Switch Joy-Con (L/R)")) == .nintendo)
+        #expect(ButtonPrompts.matching(.detect(name: nil, category: "Xbox One")) == .xbox)
+        #expect(ButtonPrompts.matching(.detect(name: nil, category: "Luna")) == .xbox)
     }
 
     @Test func realProfileLanguages() throws {

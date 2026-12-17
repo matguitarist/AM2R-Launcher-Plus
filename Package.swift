@@ -20,17 +20,20 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
         // The self-test's lines and the snapshots' captures, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
+        // Controllers, their buttons' names and icons, shared by my apps.
+        .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.3.0"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
         .target(name: "AM2RLauncherPlusKit", dependencies: [.product(name: "LauncherKit", package: "LauncherKit"), .product(name: "LogKit", package: "LogKit"),
-                                                     .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit")]),
+                                                     .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit"),
+                                                     .product(name: "ControllerKit", package: "ControllerKit")]),
         .executableTarget(
             name: "AM2RLauncherPlus",
             dependencies: ["AM2RLauncherPlusKit", .product(name: "AppShellUpdates", package: "AppShellKit"), .product(name: "ArchiveKit", package: "ArchiveKit"),
                            .product(name: "LauncherKitUI", package: "LauncherKit"),
                            .product(name: "LogKitUI", package: "LogKit"), .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"),
-                           .product(name: "AppTestKit", package: "AppTestKit")],
+                           .product(name: "AppTestKit", package: "AppTestKit"), .product(name: "ControllerKitUI", package: "ControllerKit")],
             // The Play page's header: an in-game screenshot of AM2R (README, Credits).
             resources: [.copy("Resources/Header.heic")],
             // App code runs on the main thread unless you say otherwise.
@@ -38,6 +41,7 @@ let package = Package(
             linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
         ),
         .testTarget(name: "AM2RLauncherPlusKitTests", dependencies: ["AM2RLauncherPlusKit", .product(name: "LogKit", package: "LogKit"),
-                                                                 .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit")]),
+                                                                 .product(name: "ProcessKit", package: "ProcessKit"), .product(name: "FileKit", package: "FileKit"), .product(name: "ArchiveKit", package: "ArchiveKit"),
+                                                                 .product(name: "ControllerKit", package: "ControllerKit")]),
     ]
 )

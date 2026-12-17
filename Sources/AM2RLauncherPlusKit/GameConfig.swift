@@ -1,3 +1,4 @@
+import ControllerKit
 import Foundation
 
 /// Reads and edits AM2R's config.ini (GameMaker ini: [Section] then Key="value"),
@@ -128,12 +129,13 @@ public enum ButtonPrompts: Int, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// The set for a controller, from GCController's productCategory ("DualSense", "Switch Pro Controller", "Xbox One"…).
-    public static func matching(productCategory: String) -> ButtonPrompts {
-        let name = productCategory.lowercased()
-        if ["dualshock", "dualsense", "playstation"].contains(where: name.contains) { return .playStation }
-        if ["switch", "joy-con", "nintendo"].contains(where: name.contains) { return .nintendo }
-        return .xbox
+    /// The set closest to a controller's own buttons. An 8BitDo has Nintendo's letters.
+    public static func matching(_ family: ControllerFamily) -> ButtonPrompts {
+        switch family {
+        case .playStation, .playStation5: .playStation
+        case .nintendo, .eightBitDo: .nintendo
+        case .xbox, .stadia: .xbox
+        }
     }
 }
 
