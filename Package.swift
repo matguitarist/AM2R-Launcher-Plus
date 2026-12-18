@@ -21,7 +21,7 @@ let package = Package(
         // The self-test's lines and the snapshots' captures, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // Controllers, their buttons' names and icons, shared by my apps.
-        .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/ControllerKit", from: "0.4.0"),
     ],
     targets: [
         // Rules and data logic with no SwiftUI, so tests run without the app.
