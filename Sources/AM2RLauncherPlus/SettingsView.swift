@@ -165,7 +165,7 @@ struct UpdatesSection: View {
                     .help("Look for a newer AM2R Launcher Plus")
             }
         } header: {
-            Text("Updates")
+            Text("Automatic Updates")
         } footer: {
             Text("Updates of AM2R Launcher Plus come from its GitHub releases and are signed. Game updates show on the Play page.")
         }

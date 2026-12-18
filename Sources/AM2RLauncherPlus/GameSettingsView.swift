@@ -1,6 +1,7 @@
 import AM2RLauncherPlusKit
 import ControllerKit
 import ControllerKitUI
+import LauncherKitUI
 import SwiftUI
 
 /// One profile's settings, written to its config.ini (S-010 to S-012, S-035, S-038): they belong to
@@ -29,15 +30,15 @@ struct GameSettingsView<Header: View>: View {
             case .play:
                 Section {
                     Group {
-                        Toggle("Fullscreen", isOn: $settings.fullscreen)
-                        Picker(settings.fullscreen ? "Display Scale" : "Window Size", selection: $settings.scale) {
+                        Toggle("Full screen", isOn: $settings.fullscreen)
+                        Picker(settings.fullscreen ? "Display scale" : "Window size", selection: $settings.scale) {
                             ForEach(Array(settings.fullscreen ? GameSettings.fullscreenScales : GameSettings.scales), id: \.self) { scale in
                                 Text(scaleTitle(scale)).tag(scale)
                             }
                         }
                         Toggle("Widescreen", isOn: $settings.widescreen)
                         Toggle(isOn: $settings.sensitivityMode) {
-                            Text("Reduce Flashing Lights")
+                            Text("Reduce flashing lights")
                             Text("Softer flashes and alarms (the game's Sensitivity Mode)")
                         }
                     }
@@ -58,7 +59,7 @@ struct GameSettingsView<Header: View>: View {
                         Text("Custom (set in the game)").tag(ControllerLayout.custom)
                     }
                     .disabled(!canWrite)
-                    Picker("Button Prompts", selection: promptChoice) {
+                    Picker("Button prompts", selection: promptChoice) {
                         Text("Automatic (\((model.connectedPrompts ?? settings.buttonPrompts).title))").tag(PromptChoice.automatic)
                         Divider()
                         ForEach([ButtonPrompts.xbox, .playStation, .nintendo, .coloredSNES], id: \.self) { set in
@@ -70,8 +71,8 @@ struct GameSettingsView<Header: View>: View {
                     ConnectedControllersList(model.controllers, accent: Palette.accent)
                 }
                 Section("Sound") {
-                    volume("Sound Effects", value: $settings.soundVolume)
-                    volume("Music", value: $settings.musicVolume)
+                    VolumeRow(Text("Sound effects"), value: $settings.soundVolume, in: GameSettings.volumes, step: 1)
+                    VolumeRow(Text("Music"), value: $settings.musicVolume, in: GameSettings.volumes, step: 1)
                 }
                 .disabled(!canWrite)
                 Section("Language") {
@@ -79,7 +80,7 @@ struct GameSettingsView<Header: View>: View {
                         Text("This profile has no languages list.")
                             .foregroundStyle(.secondary)
                     } else {
-                        Picker("Game Language", selection: $settings.language) {
+                        Picker("Game language", selection: $settings.language) {
                             ForEach(languages) { Text($0.name).tag($0.index) }
                         }
                         .disabled(!canWrite)
@@ -182,21 +183,6 @@ struct GameSettingsView<Header: View>: View {
             Text("Quit AM2R to change these settings.")
         } else if !canWrite {
             Text("\(profile.name) saves its own settings the first time it starts. Play it once, then change them here.")
-        }
-    }
-
-    /// A 0-100 slider with the value beside it, like the game's Sound menu.
-    private func volume(_ title: LocalizedStringKey, value: Binding<Int>) -> some View {
-        LabeledContent(title) {
-            HStack(spacing: Space.md) {
-                Slider(value: Binding { Double(value.wrappedValue) } set: { value.wrappedValue = Int($0.rounded()) },
-                       in: Double(GameSettings.volumes.lowerBound)...Double(GameSettings.volumes.upperBound))
-                    .frame(width: 180)
-                Text("\(value.wrappedValue)%")
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .frame(width: 40, alignment: .trailing)
-            }
         }
     }
 
