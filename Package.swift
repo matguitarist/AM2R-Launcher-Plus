@@ -17,7 +17,7 @@ let package = Package(
         // Zips and .7z in, save backups out, with Zip Slip checks; shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.3.1"),
         // Moving the data folder to another disk without losing a file; shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.3.0"),
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
         // The self-test's lines and the snapshots' captures, shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // Controllers, their buttons' names and icons, shared by my apps.
