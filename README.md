@@ -1,8 +1,17 @@
 # AM2R Launcher Plus
 
+> [Version française](README.fr.md)
+
 A native Mac app for Apple silicon that turns your own copy of AM2R 1.1 into the latest
 [Community Updates](https://github.com/AM2R-Community-Developers) release and plays it natively,
 without Rosetta.
+
+**[Download AM2R Launcher Plus](https://github.com/matguitarist/AM2R-Launcher-Plus/releases/latest/download/AM2RLauncherPlus.dmg)** · macOS 26 or later, Apple silicon.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/play-dark.webp">
+  <img src="docs/screenshots/play-light.webp" alt="AM2R Launcher Plus Play page with display settings">
+</picture>
 
 - **Install:** drop `AM2R_11.zip` (or a `.7z`, or its folder) on the window. The app checks that it's the real 1.1,
   downloads the Mac patch data, and patches it with a built-in xdelta decoder. No other tools needed.
