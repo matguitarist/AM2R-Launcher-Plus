@@ -355,7 +355,8 @@ final class AppModel {
     init(container: ModelContainer) {
         self.container = container
         if source != nil { welcome = .ready }
-        log(.info, "App", "AM2R Launcher Plus \(LauncherUpdater.version) on macOS \(ProcessInfo.processInfo.operatingSystemVersionString). Data folder: \(DataFolder.url.path)")
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        log(.info, "App", "AM2R Launcher Plus \(AppShell.version) (\(build)) on macOS \(ProcessInfo.processInfo.operatingSystemVersionString). Data folder: \(DataFolder.url.path)")
     }
 
     var source: GameSource? {

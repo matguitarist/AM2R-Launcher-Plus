@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import AppTestKit
 import SwiftData
 import SwiftUI
@@ -31,7 +32,7 @@ struct AM2RLauncherPlusApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             StandardCommands(app: "AM2R Launcher Plus", repository: "matguitarist/AM2R-Launcher-Plus",
-                             updates: AppUpdates(isAvailable: LauncherUpdater.shared.canCheck) { LauncherUpdater.shared.checkForUpdates() },
+                             updates: AppUpdates(isAvailable: AppUpdater.shared.isAvailable) { AppUpdater.shared.checkForUpdates() },
                              log: .page { model.sidebar = .log },
                              logShortcut: KeyboardShortcut("l", modifiers: [.command, .option]))
             SidebarCommands()
@@ -137,6 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Started from a terminal, the process is not a foreground app yet.
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
+        _ = AppUpdater.shared
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
