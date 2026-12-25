@@ -131,7 +131,7 @@ public enum VCDiff {
                 return
             case .add:
                 let bytes = try dataReader.take(size)
-                bytes.withUnsafeBytes { raw in
+                bytes.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
                     for i in 0..<size { target[position + i] = raw[i] }
                 }
             case .run:
