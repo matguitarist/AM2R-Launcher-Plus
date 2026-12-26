@@ -15,7 +15,7 @@ let package = Package(
         // Every command the launcher runs (the engine, codesign, osascript), shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.5.0"),
         // Zips and .7z in, save backups out, with Zip Slip checks; shared by my Mac apps.
-        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.4.1"),
         // Moving the data folder to another disk without losing a file; shared by my Mac apps.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.5.0"),
         // The self-test's lines and the snapshots' captures, shared by my Mac apps.
